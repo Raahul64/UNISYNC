@@ -3,12 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="UniSync: Enhancing Student Experience - Connect, collaborate, and grow with your peers, mentors, and alumni.">
-    <meta name="keywords" content="UniSync, student, mentor, collaboration, academic, resources, events, jobs, community, university, college">
-    <title>UniSync - Your Campus Companion</title>
+    <meta name="description" content="UniSync Chat: Real-time messaging with your peers, mentors, and alumni.">
+    <meta name="keywords" content="UniSync, chat, messaging, real-time, communication, students, mentors, alumni">
+    <title>Chat - UniSync</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        /* Add basic styles to hide inactive chats */
+        .chat-conversation-messages {
+            display: none; /* Hide all chat message blocks by default */
+        }
+        .chat-conversation-messages.active {
+            display: block; /* Show only the active one */
+        }
+        .conversation-list li {
+            cursor: pointer; /* Indicate sidebar items are clickable */
+        }
+        .ai-chat {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 340px;
+  max-width: calc(100% - 40px);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  overflow: hidden;
+  font-family: "Poppins", sans-serif;
+  z-index: 9999;
+}
+
+.ai-header {
+  background: #111;
+  color: #fff;
+  font-weight: 600;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-header span {
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.ai-messages {
+  height: 360px;
+  overflow-y: auto;
+  padding: 12px;
+  background: #f7f7f8;
+}
+
+.ai-input {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #ddd;
+}
+
+.ai-input textarea {
+  flex: 1;
+  resize: none;
+  height: 44px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  font-family: inherit;
+}
+
+.ai-btn {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: #111;
+  color: #fff;
+  font-weight: 500;
+}
+
+.ai-msg {
+  margin: 6px 0;
+}
+
+.ai-msg.user {
+  text-align: right;
+}
+
+.ai-msg.bot {
+  text-align: left;
+}
+
+.ai-bubble {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 12px;
+  max-width: 80%;
+  word-wrap: break-word;
+}
+
+.ai-bubble.user {
+  background: #111;
+  color: #fff;
+}
+
+.ai-bubble.bot {
+  background: #e8e8ea;
+  color: #111;
+}
+    </style>
 </head>
+<div class="ai-chat" id="aiChat">
+  <div class="ai-header">
+    UniSync Assistant
+    <span id="aiClose">×</span>
+  </div>
+  <div class="ai-messages" id="aiMessages"></div>
+  <div class="ai-input">
+    <textarea id="aiInput" placeholder="Ask me anything..."></textarea>
+    <button class="ai-btn" id="aiSend">Send</button>
+  </div>
+</div>
 <body>
     <header>
         <nav>
@@ -40,76 +155,118 @@
     </header>
 
     <main>
-        <section id="hero">
+        <section id="chat">
             <div class="container">
-                <h1>The Ultimate Campus Experience, Reimagined.</h1>
-                <p>Connect, collaborate, and grow with your peers, mentors, and alumni.</p>
-                <a href="signup.html" class="btn btn-primary btn-hero glass-box">Get Started Now</a>
-            </div>
-        </section>
+                <h2 class="section-title">Real-time Chat</h2>
 
-        <section id="features">
-            <div class="container">
-                <h2 class="section-title">Key Features</h2>
-                <div class="features-grid">
-                    <div class="feature-card">
-                        <i class="material-icons">folder_shared</i>
-                        <h3>Resource Sharing</h3>
-                        <p>Share and access study materials, notes, and resources from your peers and seniors.</p>
+                <div class="chat-container">
+                    <div class="chat-sidebar">
+                        <h3>Conversations</h3>
+                        <ul class="conversation-list">
+                            <li class="active" data-chat="john-doe">
+                                <img src="https://placehold.co/50x50/e0e0e0/333333?text=JD" alt="Profile picture of Mentor John Doe">
+                                <div class="conversation-info">
+                                    <h4>Mentor John Doe</h4>
+                                    <p>Hey, how's your project going?</p>
+                                </div>
+                            </li>
+                            <li data-chat="dsa-group">
+                                <img src="https://placehold.co/50x50/e0e0e0/333333?text=DSA" alt="Profile picture of Study Group - DSA">
+                                <div class="conversation-info">
+                                    <h4>Study Group - DSA</h4>
+                                    <p>Anyone free for a study session?</p>
+                                </div>
+                            </li>
+                            <li data-chat="jane-smith">
+                                <img src="https://placehold.co/50x50/e0e0e0/333333?text=JS" alt="Profile picture of Jane Smith">
+                                <div class="conversation-info">
+                                    <h4>Jane Smith</h4>
+                                    <p>Thanks for the help!</p>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="feature-card">
-                        <i class="material-icons">event</i>
-                        <h3>Event Management</h3>
-                        <p>Stay updated with the latest campus events, workshops, and hackathons.</p>
-                    </div>
-                    <div class="feature-card">
-                        <i class="material-icons">supervisor_account</i>
-                        <h3>Peer Mentorship</h3>
-                        <p>Connect with experienced seniors and alumni for guidance and mentorship.</p>
-                    </div>
-                    <div class="feature-card">
-                        <i class="material-icons">people_alt</i>
-                        <h3>Peer Matching</h3>
-                        <p>Find like-minded peers to form study groups and collaborate on projects.</p>
-                    </div>
-                    <div class="feature-card">
-                        <i class="material-icons">work</i>
-                        <h3>Job Opportunities</h3>
-                        <p>Discover exclusive internship and job opportunities from our network of alumni and partners.</p>
-                    </div>
-                    <div class="feature-card">
-                        <i class="material-icons">connect_without_contact</i>
-                        <h3>Expert Connect</h3>
-                        <p>Network with industry experts and alumni to gain insights and career advice.</p>
+
+                    <div class="chat-main">
+                        <div class="chat-header">
+                            <img id="chat-header-img" src="https://placehold.co/50x50/e0e0e0/333333?text=JD" alt="Profile picture of active chat">
+                            <h4 id="chat-header-name">Mentor John Doe</h4>
+                        </div>
+                        <div class="chat-messages">
+
+                            <!-- === Chat Messages for John Doe === -->
+                            <div class="chat-conversation-messages active" data-chat-id="john-doe">
+                                <div class="message received">
+                                    <p>Hi, how's your project going? Do you need any help with the new feature?</p>
+                                    <span class="timestamp">10:00 AM</span>
+                                </div>
+                                <div class="message sent">
+                                    <p>Hey John! It's going well, thanks. I'm a bit stuck on the authentication part. Can we connect later?</p>
+                                    <span class="timestamp">10:05 AM</span>
+                                </div>
+                                <div class="message received">
+                                    <p>Sure, I'm free around 3 PM today. Let me know if that works for you.</p>
+                                    <span class="timestamp">10:07 AM</span>
+                                </div>
+                                <div class="message sent">
+                                    <p>Perfect! See you then. Thanks a lot!</p>
+                                    <span class="timestamp">10:08 AM</span>
+                                </div>
+                            </div>
+
+                            <!-- === Chat Messages for DSA Group === -->
+                            <div class="chat-conversation-messages" data-chat-id="dsa-group">
+                                <div class="message received">
+                                    <p>Anyone free for a study session on linked lists tonight?</p>
+                                    <span class="timestamp">Yesterday 8:15 PM</span>
+                                </div>
+                                <div class="message sent">
+                                    <p>I can join around 9 PM.</p>
+                                    <span class="timestamp">Yesterday 8:20 PM</span>
+                                </div>
+                                <div class="message received">
+                                     <p>Cool, let's meet in the library study room then.</p>
+                                     <span class="timestamp">Yesterday 8:21 PM</span>
+                                 </div>
+                                <!-- New messages added below -->
+                                <div class="message received">
+                                     <p>Works for me. I'll bring my notes on tree traversal too, just in case.</p>
+                                     <span class="timestamp">Yesterday 8:22 PM</span>
+                                 </div>
+                                 <div class="message sent">
+                                     <p>Great idea. See you all soon.</p>
+                                     <span class="timestamp">Yesterday 8:25 PM</span>
+                                 </div>
+                            </div>
+
+                            <!-- === Chat Messages for Jane Smith === -->
+                            <div class="chat-conversation-messages" data-chat-id="jane-smith">
+                                <div class="message sent">
+                                    <p>Hey Jane, I found that article we were talking about. Here's the link: [link]</p>
+                                    <span class="timestamp">Tuesday 11:30 AM</span>
+                                </div>
+                                <div class="message received">
+                                    <p>Awesome, thanks so much for sending it over!</p>
+                                    <span class="timestamp">Tuesday 11:35 AM</span>
+                                </div>
+                                <div class="message sent">
+                                    <p>No problem! Let me know what you think.</p>
+                                     <span class="timestamp">Tuesday 11:36 AM</span>
+                                 </div>
+                                 <!-- New messages added below -->
+                                 <div class="message received">
+                                     <p>Will do! This is super helpful for the assignment. 🙏</p>
+                                     <span class="timestamp">Tuesday 11:37 AM</span>
+                                 </div>
+                            </div>
+
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" placeholder="Type a message...">
+                            <button class="btn btn-primary">Send</button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <section id="testimonials">
-            <div class="container">
-                <h2 class="section-title">What Our Users Say</h2>
-                <div class="testimonial-grid">
-                    <div class="testimonial-card">
-                        <p>"UniSync transformed my college experience! I found a study group for my toughest class and connected with a mentor who helped me land my dream internship."</p>
-                        <p class="testimonial-author">- Sarah J., Computer Science Student</p>
-                    </div>
-                    <div class="testimonial-card">
-                        <p>"As an alumnus, UniSync allows me to give back to my alma mater by mentoring students and sharing job opportunities. It's a fantastic platform!"</p>
-                        <p class="testimonial-author">- David L., Software Engineer at Google</p>
-                    </div>
-                    <div class="testimonial-card">
-                        <p>"The event hub keeps me updated on all campus activities, and the resource sharing feature is a lifesaver for my studies."</p>
-                        <p class="testimonial-author">- Emily R., Electrical Engineering Student</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="cta">
-            <div class="container">
-                <h2 class="section-title">Ready to Enhance Your Campus Life?</h2>
-                <a href="signup.html" class="btn btn-primary btn-large glass-box">Join UniSync Today!</a>
             </div>
         </section>
     </main>
@@ -121,5 +278,40 @@
     </footer>
 
     <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const conversationListItems = document.querySelectorAll('.conversation-list li');
+            const chatHeaderImg = document.getElementById('chat-header-img');
+            const chatHeaderName = document.getElementById('chat-header-name');
+            const chatMessageBlocks = document.querySelectorAll('.chat-conversation-messages');
+
+            conversationListItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // 1. Update Sidebar Active State
+                    conversationListItems.forEach(li => li.classList.remove('active'));
+                    item.classList.add('active');
+
+                    // 2. Get Data from Clicked Item
+                    const chatId = item.getAttribute('data-chat');
+                    const profileImgSrc = item.querySelector('img').src;
+                    const conversationName = item.querySelector('h4').textContent;
+
+                    // 3. Update Chat Header
+                    chatHeaderImg.src = profileImgSrc;
+                    chatHeaderImg.alt = `Profile picture of ${conversationName}`; // Update alt text
+                    chatHeaderName.textContent = conversationName;
+
+                    // 4. Switch Visible Chat Messages
+                    chatMessageBlocks.forEach(block => {
+                        if (block.getAttribute('data-chat-id') === chatId) {
+                            block.classList.add('active');
+                        } else {
+                            block.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
 </body>
 </html>
